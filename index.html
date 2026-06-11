@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado — Ética Profissional e Relações Humanas</title>
+<style>
+  /* === TOKENS === */
+  :root {
+    --c-bg: #F7F5F2;
+    --c-surface: #FFFFFF;
+    --c-surface2: #F0EDE8;
+    --c-border: #DDD8D0;
+    --c-text: #1A1714;
+    --c-text-soft: #6B6560;
+    --c-accent: #B8001F;
+    --c-accent-hover: #8F0017;
+    --c-accent-light: #FFF0F2;
+    --c-correct: #0A6B3A;
+    --c-correct-bg: #E8F7EF;
+    --c-wrong: #B8001F;
+    --c-wrong-bg: #FFF0F2;
+    --c-hint: #1A4A8A;
+    --c-hint-bg: #EDF3FF;
+    --c-gold: #C9860A;
+    --c-gold-bg: #FFF8E8;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+    --font-body: 'Georgia', serif;
+    --font-ui: system-ui, -apple-system, sans-serif;
+    --transition: 0.2s ease;
+  }
+  [data-theme="dark"] {
+    --c-bg: #12100E;
+    --c-surface: #1E1B18;
+    --c-surface2: #2A2622;
+    --c-border: #3A3530;
+    --c-text: #F0EDE8;
+    --c-text-soft: #9B948C;
+    --c-accent: #E8304A;
+    --c-accent-hover: #FF4D65;
+    --c-accent-light: #2A1016;
+    --c-correct: #3CB87A;
+    --c-correct-bg: #0A2018;
+    --c-wrong: #E8304A;
+    --c-wrong-bg: #2A1016;
+    --c-hint: #6FA3E0;
+    --c-hint-bg: #0E1E32;
+    --c-gold: #E8A020;
+    --c-gold-bg: #20180A;
+    --shadow: 0 2px 12px rgba(0,0,0,0.25);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.40);
+  }
+
+  /* === RESET & BASE === */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--c-bg);
+    color: var(--c-text);
+    min-height: 100vh;
+    line-height: 1.6;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* === HEADER === */
+  .site-header {
+    background: var(--c-accent);
+    color: #fff;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    gap: 16px;
+  }
+  .header-title {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .header-title span { opacity: 0.75; font-weight: 400; font-size: 0.82rem; display: block; }
+  .header-controls { display: flex; align-items: center; gap: 10px; }
+
+  /* === TOGGLE TEMA === */
+  .theme-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition);
+  }
+  .theme-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* === SYNC STATUS === */
+  .sync-pill {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    white-space: nowrap;
+  }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.6;
+  }
+  .sync-dot.ok { background: #6EF79A; opacity: 1; }
+  .sync-dot.err { background: #FFB347; opacity: 1; }
+  .sync-dot.pulse {
+    animation: pulse-dot 1s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 0.4; } 50% { opacity: 1; }
+  }
+
+  /* === MAIN LAYOUT === */
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* === HERO CARD === */
+  .hero-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+  }
+  .hero-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--c-accent);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero-icon svg { width: 32px; height: 32px; fill: #fff; }
+  .hero-text h1 {
+    font-family: var(--font-body);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--c-text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero-text p {
+    color: var(--c-text-soft);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    max-width: 540px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .meta-chip {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--c-text-soft);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .meta-chip strong { color: var(--c-accent); }
+
+  /* === PROGRESS BAR === */
+  .progress-wrap {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .progress-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--c-text-soft);
+  }
+  .progress-count {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--c-text);
+  }
+  .progress-track {
+    height: 8px;
+    background: var(--c-surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--c-accent), #FF6A7A);
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+  .progress-stats {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .stat-dot.correct { background: var(--c-correct); }
+  .stat-dot.wrong { background: var(--c-wrong); }
+  .stat-dot.pending { background: var(--c-border); }
+
+  /* === QUESTION CARD === */
+  .question-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    transition: box-shadow var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card:hover { box-shadow: var(--shadow-lg); }
+  .question-card.answered-correct { border-left: 4px solid var(--c-correct); }
+  .question-card.answered-wrong { border-left: 4px solid var(--c-wrong); }
+
+  .question-number {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--c-accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .question-number::after {
+    content: '';
+    display: block;
+    height: 2px;
+    flex: 1;
+    background: var(--c-surface2);
+    max-width: 60px;
+  }
+  .question-tag {
+    font-size: 0.7rem;
+    background: var(--c-accent-light);
+    color: var(--c-accent);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-left: 4px;
+  }
+
+  .question-text {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--c-text);
+    margin-bottom: 20px;
+  }
+
+  /* === OPTIONS === */
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .option-item { position: relative; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 2px solid var(--c-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-size: 0.95rem;
+    color: var(--c-text);
+    background: var(--c-bg);
+    user-select: none;
+  }
+  .option-label:hover:not(.disabled) {
+    border-color: var(--c-accent);
+    background: var(--c-accent-light);
+  }
+  .option-radio { display: none; }
+  .option-marker {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--c-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .option-radio:checked + .option-label .option-marker {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+  }
+  .option-radio:checked + .option-label {
+    border-color: var(--c-accent);
+    background: var(--c-accent-light);
+    font-weight: 600;
+  }
+
+  /* Estado: correto */
+  .option-label.show-correct {
+    border-color: var(--c-correct);
+    background: var(--c-correct-bg);
+    color: var(--c-correct);
+    font-weight: 600;
+  }
+  .option-label.show-correct .option-marker {
+    background: var(--c-correct);
+    border-color: var(--c-correct);
+    color: #fff;
+  }
+  /* Estado: errado */
+  .option-label.show-wrong {
+    border-color: var(--c-wrong);
+    background: var(--c-wrong-bg);
+    color: var(--c-wrong);
+    text-decoration: line-through;
+    opacity: 0.8;
+  }
+  .option-label.show-wrong .option-marker {
+    background: var(--c-wrong);
+    border-color: var(--c-wrong);
+    color: #fff;
+  }
+  .option-label.disabled { cursor: default; pointer-events: none; }
+
+  /* === ACTIONS === */
+  .question-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--c-accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--c-accent-hover); transform: translateY(-1px); }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-hint {
+    background: var(--c-hint-bg);
+    color: var(--c-hint);
+    border: 1px solid color-mix(in srgb, var(--c-hint) 20%, transparent);
+  }
+  .btn-hint:hover { background: color-mix(in srgb, var(--c-hint) 15%, transparent); }
+  .btn-reset {
+    background: transparent;
+    color: var(--c-text-soft);
+    border: 1px solid var(--c-border);
+  }
+  .btn-reset:hover { background: var(--c-surface2); color: var(--c-text); }
+  .btn-reset:disabled { display: none; }
+
+  /* === HINT BOX === */
+  .hint-box {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: var(--c-hint-bg);
+    border-left: 3px solid var(--c-hint);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.9rem;
+    color: var(--c-text);
+    line-height: 1.65;
+    animation: fade-in 0.25s ease;
+  }
+  .hint-box.visible { display: block; }
+  .hint-title {
+    font-weight: 800;
+    color: var(--c-hint);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* === FEEDBACK === */
+  .feedback-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    font-weight: 600;
+    animation: fade-in 0.3s ease;
+  }
+  .feedback-box.visible { display: block; }
+  .feedback-box.correct {
+    background: var(--c-correct-bg);
+    color: var(--c-correct);
+    border: 1px solid color-mix(in srgb, var(--c-correct) 30%, transparent);
+  }
+  .feedback-box.wrong {
+    background: var(--c-wrong-bg);
+    color: var(--c-wrong);
+    border: 1px solid color-mix(in srgb, var(--c-wrong) 30%, transparent);
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === RESULT PANEL === */
+  .result-panel {
+    display: none;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: fade-in 0.5s ease;
+  }
+  .result-panel.visible { display: block; }
+  .result-score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: var(--font-body);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+  }
+  .result-score-ring::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(var(--c-correct) var(--pct, 0%), var(--c-border) 0%);
+    z-index: -1;
+  }
+  .result-score-ring::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: var(--c-surface);
+    z-index: -1;
+  }
+  .result-score-num {
+    font-family: var(--font-body);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--c-text);
+    line-height: 1;
+    z-index: 1;
+  }
+  .result-score-sub {
+    font-size: 0.72rem;
+    color: var(--c-text-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    z-index: 1;
+    margin-top: 2px;
+  }
+  .result-title {
+    font-family: var(--font-body);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .result-subtitle {
+    color: var(--c-text-soft);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .result-stat {
+    background: var(--c-surface2);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .result-stat-num {
+    font-family: var(--font-body);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .result-stat-num.green { color: var(--c-correct); }
+  .result-stat-num.red { color: var(--c-wrong); }
+  .result-stat-num.gold { color: var(--c-gold); }
+  .result-stat-label {
+    font-size: 0.78rem;
+    color: var(--c-text-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .btn-restart {
+    background: var(--c-accent);
+    color: #fff;
+    font-size: 1rem;
+    padding: 14px 32px;
+  }
+  .btn-restart:hover { background: var(--c-accent-hover); transform: translateY(-2px); }
+
+  /* === FLOATING SUMMARY === */
+  .floating-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--c-surface);
+    border-top: 1px solid var(--c-border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    z-index: 50;
+  }
+  .floating-bar-inner {
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .floating-text { font-size: 0.85rem; color: var(--c-text-soft); }
+  .floating-text strong { color: var(--c-text); }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 640px) {
+    .hero-card { flex-direction: column; padding: 24px 20px; gap: 16px; }
+    .hero-text h1 { font-size: 1.3rem; }
+    .question-card { padding: 20px 18px; }
+    .result-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .result-panel { padding: 24px 18px; }
+    .header-title span { display: none; }
+  }
+
+  /* === SKELETON LOADER === */
+  .skeleton {
+    background: linear-gradient(90deg, var(--c-surface2) 25%, var(--c-border) 50%, var(--c-surface2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius);
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* === SECTION DIVIDER === */
+  .section-divider {
+    text-align: center;
+    margin: 32px 0 24px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--c-border);
+  }
+  .section-divider-text {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--c-text-soft);
+    white-space: nowrap;
+    padding: 4px 12px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-title">
+      Simulado
+      <span>Ética Profissional e Relações Humanas</span>
+    </div>
+    <div class="header-controls">
+      <div class="sync-pill" id="syncStatus">
+        <div class="sync-dot pulse" id="syncDot"></div>
+        <span id="syncText">Conectando</span>
+      </div>
+      <button class="theme-btn" id="themeBtn" title="Alternar tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+          <path d="M12 3v1m0 16v1M3 12h1m16 0h1M5.64 5.64l.71.71m11.31 11.31.71.71M5.64 18.36l.71-.71m11.31-11.31.71-.71M12 7a5 5 0 1 0 0 10A5 5 0 0 0 12 7z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+
+  <!-- HERO -->
+  <div class="hero-card">
+    <div class="hero-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L3 7l9 5 9-5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/>
+      </svg>
+    </div>
+    <div class="hero-text">
+      <h1>Ética Profissional &amp; Relações Humanas</h1>
+      <p>Teste seu conhecimento sobre grupos, equipes, cultura organizacional, liderança, motivação, comunicação e ética no ambiente de trabalho.</p>
+      <div class="hero-meta">
+        <div class="meta-chip"><strong>45</strong>&nbsp;questões</div>
+        <div class="meta-chip"><strong>Certo / Errado</strong>&nbsp;com gabarito</div>
+        <div class="meta-chip"><strong>Dica</strong>&nbsp;disponível em cada questão</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span class="progress-label">Seu progresso</span>
+      <span class="progress-count" id="progressCount">0 / 45</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-stats">
+      <div class="stat-item"><div class="stat-dot correct"></div><span id="statCorrect">0 corretas</span></div>
+      <div class="stat-item"><div class="stat-dot wrong"></div><span id="statWrong">0 erradas</span></div>
+      <div class="stat-item"><div class="stat-dot pending"></div><span id="statPending">45 pendentes</span></div>
+    </div>
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-score-ring" id="resultRing">
+      <div class="result-score-num" id="resultScoreNum">-</div>
+      <div class="result-score-sub">pontos</div>
+    </div>
+    <div class="result-title" id="resultTitle">Resultado</div>
+    <div class="result-subtitle" id="resultSubtitle"></div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="result-stat-num green" id="rCorrect">0</div><div class="result-stat-label">Corretas</div></div>
+      <div class="result-stat"><div class="result-stat-num red" id="rWrong">0</div><div class="result-stat-label">Erradas</div></div>
+      <div class="result-stat"><div class="result-stat-num gold" id="rPct">0%</div><div class="result-stat-label">Aproveitamento</div></div>
+    </div>
+    <button class="btn btn-restart" onclick="resetQuiz()">Refazer Simulado</button>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div id="questionsContainer"></div>
+
+</main>
+
+<!-- FLOATING BAR -->
+<div class="floating-bar">
+  <div class="floating-bar-inner">
+    <div class="floating-text">Respondidas: <strong id="floatAnswered">0</strong> de <strong>45</strong></div>
+    <div class="floating-text" id="floatScore" style="display:none">Pontuação: <strong id="floatScoreNum">0%</strong></div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// === FIREBASE CONFIG ===
+const firebaseConfig = {
+  apiKey: "AIzaSyDsNGKE1mMAc8-6g-jUZG_2QAf9uioyqx0",
+  authDomain: "calend-ca9e0.firebaseapp.com",
+  projectId: "calend-ca9e0",
+  storageBucket: "calend-ca9e0.firebasestorage.app",
+  messagingSenderId: "1077010914412",
+  appId: "1:1077010914412:web:5d50af6702ad82b7458c49"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Cada sessão tem ID único para não conflitar com outros usuários
+const SESSION_ID = localStorage.getItem('simulado_session') || ('sess_' + Math.random().toString(36).slice(2, 10));
+localStorage.setItem('simulado_session', SESSION_ID);
+const DOC_REF = doc(db, "simulado_etica", SESSION_ID);
+
+// Estado global
+let answers = {};
+let hintsOpen = {};
+
+// === QUESTÕES ===
+const QUESTIONS = [
+  // BLOCO 1 — GRUPOS E EQUIPES
+  {
+    id: 1, topic: "Grupos e Equipes",
+    text: "No século XXI, é aceitável que um profissional afirme trabalhar totalmente sozinho, sem depender de outros para executar suas funções.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Pense na estrutura organizacional moderna: ela é dividida em níveis micro, meso e macro. Toda organização depende de interdependência entre suas partes. Nenhum profissional consegue operar de forma completamente isolada dentro de uma estrutura organizacional contemporânea."
+  },
+  {
+    id: 2, topic: "Grupos e Equipes",
+    text: "Um grupo de trabalho e uma equipe são sinônimos perfeitos, sem qualquer distinção conceitual relevante.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Grupo é a união de duas ou mais pessoas que interagem e dividem tarefas com objetivos inter-relacionados. Já equipe apresenta elevada interdependência na execução das atividades. Toda equipe é grupo, mas nem todo grupo é equipe."
+  },
+  {
+    id: 3, topic: "Grupos e Equipes",
+    text: "Equipes se diferem dos grupos porque atuam de forma integrada e estabelecem uma visão compartilhada, gerando sinergia.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A distinção fundamental está na forma de execução: grupos atuam de maneira individualizada ou pessoal, enquanto equipes atuam de forma integrada, estabelecem visão compartilhada e criam vínculos de sinergia entre seus membros."
+  },
+  {
+    id: 4, topic: "Grupos e Equipes",
+    text: "As normas de um grupo são regras de comportamento formalmente documentadas e nunca surgem de forma espontânea.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "As normas podem ser tanto formais (especificadas pela empresa) quanto informais (surgindo das interações entre membros). As normas informais emergem naturalmente da convivência e não necessariamente seguem regras documentadas."
+  },
+  {
+    id: 5, topic: "Grupos e Equipes",
+    text: "A coesão de um grupo é definida como a soma das forças que atrai seus membros e os mantém unidos, gerando motivação e integração.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Coesão é exatamente essa força de atração que une os membros do grupo, promovendo motivação e integração e fazendo com que os integrantes permaneçam altamente conectados uns aos outros."
+  },
+  {
+    id: 6, topic: "Grupos e Equipes",
+    text: "A etapa de 'tempestade' na formação de grupos representa um período de plena harmonia e ausência de conflitos.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A tempestade é justamente o oposto: é o momento em que as diferenças afloram, gerando conflitos entre os membros. É uma fase de divergências, comparável a uma tempestade real. Se o grupo superar essa fase, evoluirá para estabelecer normas compartilhadas."
+  },
+  {
+    id: 7, topic: "Grupos e Equipes",
+    text: "Quando novos membros entram em um grupo, o processo de formação retorna ao início, pois as novas pessoas têm características distintas.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A entrada de novos participantes exige que o grupo recomece o processo: conhecer as novas pessoas, estabelecer metas compatíveis com seus potenciais e passar novamente pelas fases de formação, mesmo que de forma mais acelerada."
+  },
+
+  // BLOCO 2 — INTERAÇÃO E CONFLITOS
+  {
+    id: 8, topic: "Interação e Conflitos",
+    text: "A sinergia organizacional é alcançada quando cada funcionário trabalha de forma completamente independente, sem interagir com os demais.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Sinergia vem do grego 'synergia' (cooperação) e significa o efeito ativo e retroativo do esforço coordenado de vários subsistemas. O princípio da sinergia é exatamente o oposto da independência: 'o todo supera a soma das partes'."
+  },
+  {
+    id: 9, topic: "Interação e Conflitos",
+    text: "A responsabilidade pela criação de sinergia nos grupos de trabalho pertence exclusivamente aos gestores e líderes.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A responsabilidade pela sinergia é de todos — gestores e funcionários. Cada pessoa pode contribuir por meio de gentileza, flexibilidade, empatia e interesse pelo outro. A sinergia não pode ser sustentada apenas pelas chefias."
+  },
+  {
+    id: 10, topic: "Interação e Conflitos",
+    text: "O conflito intrapessoal refere-se às dificuldades pessoais de um indivíduo que podem interferir na sua relação com outras pessoas.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Os conflitos têm diferentes níveis: intrapessoal (conflitos internos do indivíduo), interpessoal (entre pessoas), interorganizacional (entre empresa e fornecedores/clientes) e intraorganizacional (rivalidade entre a empresa e suas filiais)."
+  },
+  {
+    id: 11, topic: "Interação e Conflitos",
+    text: "O conflito vertical nas organizações ocorre exclusivamente entre colegas do mesmo nível hierárquico.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "O conflito vertical ocorre entre diferentes níveis hierárquicos — do funcionário para com seu chefe ou vice-versa. Já o conflito horizontal é o que acontece entre pessoas ou grupos do mesmo nível hierárquico."
+  },
+  {
+    id: 12, topic: "Interação e Conflitos",
+    text: "Evitar um conflito de forma prolongada pode encobrir situações de desconforto relacional e prejudicar a sinergia da equipe.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Evitar pode ser útil pontualmente, mas quando utilizado de forma prolongada encobre desconfortos e pode quebrar a sinergia. As quatro formas de lidar com conflitos são: evitar, reprimir, aguçar divergências e transformar em resolução de problemas."
+  },
+  {
+    id: 13, topic: "Interação e Conflitos",
+    text: "A transformação das diferenças em resolução de problemas é considerada a forma mais negativa e destrutiva de gerenciar conflitos.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Na verdade, transformar diferenças em resolução de problemas é a forma mais adequada e construtiva — chamada de 'conflito construtivo ou positivo'. Exige habilidade no trato pessoal para canalizar energias e reafirmar a sinergia."
+  },
+
+  // BLOCO 3 — DOMÍNIOS PESSOAIS E MODELOS MENTAIS
+  {
+    id: 14, topic: "Domínios Pessoais",
+    text: "O grau de instrução formal de uma pessoa está diretamente relacionado ao seu domínio pessoal e determina completamente suas competências.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "O domínio pessoal é o know-how do profissional — saber fazer algo bem feito. Uma pessoa analfabeta funcional pode ter domínios pessoais muito interessantes (tocar instrumento, comunicar-se bem, ser simpática). A cultura não se restringe aos bancos acadêmicos."
+  },
+  {
+    id: 15, topic: "Domínios Pessoais",
+    text: "Modelos mentais são os valores, conceitos, moral, índole, cultura, limitações e habilidades próprias do indivíduo como pessoa.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Modelos mentais são pressupostos profundamente arraigados, generalizações ou imagens que influenciam nossa forma de ver o mundo e agir. São exatamente a subjetividade do indivíduo diante dos fatos e eventos do mundo."
+  },
+  {
+    id: 16, topic: "Domínios Pessoais",
+    text: "Crescimento pessoal e o desenvolvimento de domínios pessoais dependem exclusivamente da organização, não do próprio indivíduo.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "O crescimento pessoal é uma questão de escolha individual! Mudanças internas ocorrem muitas vezes de forma inconsciente, mas a conscientização desse processo auxilia na sua concretização. A organização pode apoiar, mas a iniciativa vem do próprio indivíduo."
+  },
+
+  // BLOCO 4 — VISÃO COMPARTILHADA E APRENDIZAGEM EM EQUIPE
+  {
+    id: 17, topic: "Visão Compartilhada",
+    text: "A visão compartilhada é uma força que estimula as pessoas a se sentirem conectadas a um objetivo comum, amenizando diferenças pessoais.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A visão compartilhada parte do princípio da coletividade — é o senso de comunidade e identidade onde as diferenças pessoais são amenizadas para criar a relação de coletividade. É uma força poderosa no coração das pessoas."
+  },
+  {
+    id: 18, topic: "Visão Compartilhada",
+    text: "Organizações que aplicam visão compartilhada tendem a estimular apenas o conformismo, desestimulando a experimentação e a busca pelo novo.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "O diferencial das empresas com visão compartilhada é exatamente o oposto: estimular a experimentação, sair dos padrões, promover troca de informações, dados e experiências para gerar novas concepções criadas coletivamente."
+  },
+  {
+    id: 19, topic: "Aprendizagem em Equipe",
+    text: "A aprendizagem em equipe é sempre mais simples e tranquila do que o desenvolvimento individual de habilidades.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Desenvolver habilidades no coletivo é sempre mais complexo do que desenvolvê-las individualmente. Há conflitos de interesses pessoais e dificuldade em mudar modelos mentais individuais. A execução da aprendizagem em equipe nem sempre é pacífica."
+  },
+
+  // BLOCO 5 — PENSAMENTO SISTÊMICO
+  {
+    id: 20, topic: "Pensamento Sistêmico",
+    text: "O pensamento sistêmico visa à interconexão de toda a empresa, sem hierarquia ou distinção entre setores, promovendo equidade.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "O pensamento sistêmico (ou holístico) defende que não há setor, departamento, gerente ou funcionário melhor do que outro — a equidade está presente nessa visão. Fazer uma organização crescer por inteiro é mais complexo, mas muito mais eficaz."
+  },
+  {
+    id: 21, topic: "Pensamento Sistêmico",
+    text: "A visão cartesiana dentro de uma organização, onde cada setor cuida apenas dos seus próprios conflitos, é o modelo ideal para o crescimento sistêmico.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A visão cartesiana ('o problema do outro setor não me diz respeito') implica ausência de sinergia e comprometimento. O pensamento sistêmico combate exatamente essa fragmentação, defendendo a interconexão de toda a empresa."
+  },
+
+  // BLOCO 6 — CULTURA ORGANIZACIONAL
+  {
+    id: 22, topic: "Cultura Organizacional",
+    text: "A cultura organizacional é simplesmente o conjunto de regras formais e documentadas que orientam o comportamento dos empregados.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Cultura organizacional vai muito além das regras formais. Inclui normas informais e não escritas, valores, crenças, rituais, padrões de influência e poder, percepções, sentimentos grupais e relações afetivas que orientam o comportamento no dia a dia."
+  },
+  {
+    id: 23, topic: "Cultura Organizacional",
+    text: "A cultura organizacional pode apresentar aspectos formais (visíveis, tangíveis) e aspectos informais ou ocultos (intangíveis, afetivos).",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Os aspectos formais incluem estrutura organizacional, títulos de cargos, objetivos, tecnologia e métodos. Os aspectos ocultos/informais incluem padrões de poder, percepções, sentimentos, normas grupais, valores e relações afetivas."
+  },
+  {
+    id: 24, topic: "Cultura Organizacional",
+    text: "Quando a cultura organizacional é saudável, o clima organizacional (ambiente e relações de trabalho) também tende a ser harmonioso e produtivo.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "O clima organizacional é o reflexo direto da cultura: quando a socialização ocorre de forma harmoniosa e as pessoas se ajustam ao modelo cultural de forma positiva, o clima de trabalho e as relações interpessoais também se tornam saudáveis."
+  },
+  {
+    id: 25, topic: "Cultura Organizacional",
+    text: "A visão das organizações como 'prisões psíquicas' descreve estruturas onde as pessoas se tornam criativas e altamente motivadas.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A metáfora de 'prisão psíquica' descreve o oposto: pessoas aprisionadas por imagens, ideias, pensamentos e ações, onde vivenciam ansiedades, repressões, insatisfações e apegos de forma consciente ou inconsciente. Nada favorável à motivação."
+  },
+
+  // BLOCO 7 — COMPETÊNCIAS
+  {
+    id: 26, topic: "Competências",
+    text: "A competência intrapessoal está diretamente ligada aos modelos mentais e domínios pessoais do indivíduo.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A competência está relacionada ao indivíduo (por seus modelos mentais e domínios pessoais), ao grupo (por ações compartilhadas e aprendizagens em equipe) e à empresa (que adota cultura de visão sistêmica). A competência intrapessoal é a dimensão individual."
+  },
+  {
+    id: 27, topic: "Competências",
+    text: "No mercado atual, basta ter o certificado de um curso técnico para se considerar um profissional competitivo e completo.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "As exigências atuais vão muito além: é preciso ser pró-ativo, multifuncional, ter know-how, saber interagir sinergicamente com as pessoas, falar inglês, dominar softwares, entre outras competências. O diploma sozinho já não é suficiente."
+  },
+  {
+    id: 28, topic: "Competências",
+    text: "Empowerment significa dar autonomia e responsabilidade às pessoas que compõem a equipe de trabalho, gerando maior comprometimento.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Empowerment é um termo de administração que significa exatamente isso: conceder autonomia e responsabilidade aos membros da equipe. Com isso, cria-se um maior comprometimento das pessoas para com o alcance das metas organizacionais."
+  },
+
+  // BLOCO 8 — MOTIVAÇÃO
+  {
+    id: 29, topic: "Motivação",
+    text: "Na Teoria das Necessidades de Maslow, a autorrealização é a necessidade mais básica, situada na base da pirâmide hierárquica.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Na pirâmide de Maslow, a autorrealização está no topo (consolidação das metas almejadas). As necessidades básicas são as fisiológicas (fome, sede, sono, sexo), seguidas de segurança, associação, autoestima e, por fim, autorrealização."
+  },
+  {
+    id: 30, topic: "Motivação",
+    text: "A Teoria dos Dois Fatores de Herzberg distingue fatores higiênicos (salário, políticas internas) dos fatores motivacionais (realização, reconhecimento).",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Herzberg propõe que a motivação resulta do trabalho em si, não das condições externas. Os fatores higiênicos (salário, chefia, políticas) evitam a insatisfação. Os motivacionais (realização, reconhecimento, responsabilidade) geram satisfação verdadeira."
+  },
+  {
+    id: 31, topic: "Motivação",
+    text: "A Teoria da Equidade de Adams defende que as pessoas se desmotivam quando percebem injustiças em relação a outras pessoas e às organizações.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A Teoria da Equidade propõe que as pessoas são motivadas a alcançar condições de igualdade e justiça em suas relações. Quando há injustiças percebidas, é desencadeado um processo inverso de desmotivação."
+  },
+  {
+    id: 32, topic: "Motivação",
+    text: "Programas de remuneração variável, participação nos lucros e benefícios flexíveis são exemplos de programas que incentivam a motivação organizacional.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Entre os programas motivacionais estão: Remuneração Variável (parte fixa + parâmetros de desempenho), Participação nos Lucros, Participação dos Resultados, Benefícios Flexíveis (creche, saúde, seguro de vida) e Remuneração por Habilidades."
+  },
+  {
+    id: 33, topic: "Motivação",
+    text: "A Gestão Participativa propõe que as decisões e metas sejam impostas pela direção, sem participação dos funcionários.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A Gestão Participativa é exatamente o oposto: convida as pessoas a participarem do processo decisório por meio de grupos de representantes. As decisões e metas não são impostas, mas dialogadas para agregar interesses da empresa, do setor e dos funcionários."
+  },
+
+  // BLOCO 9 — LIDERANÇA E PODER
+  {
+    id: 34, topic: "Liderança e Poder",
+    text: "Liderança e chefia são termos completamente equivalentes: quem tem cargo de chefia é automaticamente líder.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Há uma distinção importante: poder é comando hierárquico (a chefia pode contratar ou demitir). Liderança não depende do cargo — um colega do mesmo nível hierárquico pode ser líder sem ser chefe. Liderança se conquista pela influência e respeito, não pelo título."
+  },
+  {
+    id: 35, topic: "Liderança e Poder",
+    text: "O poder por coerção é exercido por meio de medo, intimidação e sanções físicas, gerando frustração e desmotivação.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "As bases do poder incluem: coerção (medo, intimidação), recompensa (premiações), legitimidade (posição hierárquica), talento (aptidões e habilidades) e referência (admiração pelo que faz). A coerção é a forma mais negativa e pode levar ao adoecimento ocupacional."
+  },
+  {
+    id: 36, topic: "Liderança e Poder",
+    text: "Coalizões nas empresas sempre são benéficas para a organização, pois nunca desviam do objetivo empresarial principal.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Coalizões podem se tornar problemáticas quando adquirem aspectos de corporativismo: a meta original fica de lado para priorizar os interesses dos membros da corporação, que nem sempre coincidem com os da empresa como um todo."
+  },
+
+  // BLOCO 10 — COMUNICAÇÃO EMPRESARIAL
+  {
+    id: 37, topic: "Comunicação",
+    text: "A comunicação organizacional tem quatro funções básicas: controle, motivação, expressão emocional e informação.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "As quatro funções da comunicação são: Controle (hierarquias passam orientações formais), Motivação (esclarece o que deve ser feito), Expressão Emocional (onde há pessoas há sentimentos) e Informação (gera dados para boletins, murais, intranet)."
+  },
+  {
+    id: 38, topic: "Comunicação",
+    text: "O feedback na comunicação é o retorno do receptor à mensagem enviada pelo emissor, e seu uso constante ajuda a evitar ruídos.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "O feedback verifica a compreensão da mensagem. Repetir a mensagem de forma mais clara e objetiva permite que o feedback contribua para a maior eficácia da comunicação organizacional, minimizando distorções e ruídos."
+  },
+  {
+    id: 39, topic: "Comunicação",
+    text: "O efeito de status é um ruído na comunicação onde subordinados sempre repassam informações verdadeiras e completas aos superiores.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "O efeito de status é exatamente um tipo de ruído onde subordinados tendem a filtrar informações para torná-las mais positivas ou convenientes ao superior. Para evitar isso, pessoas em cargos superiores devem criar confiança com os membros de hierarquia inferior."
+  },
+  {
+    id: 40, topic: "Comunicação",
+    text: "O envio de mensagens com clareza, objetividade e fidedignidade está diretamente relacionado à ética que envolve a lisura das informações.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A clareza, objetividade e fidedignidade são questões inseridas na ética da comunicação. Mensagens manipuladas ou filtradas comprometem não só a eficácia da comunicação, mas também os princípios éticos de honestidade e sinceridade no ambiente de trabalho."
+  },
+
+  // BLOCO 11 — ÉTICA E MORAL
+  {
+    id: 41, topic: "Ética e Moral",
+    text: "O termo 'ética' deriva do grego 'ethos', que significa caráter ou modo de ser de uma pessoa.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Ética vem do grego 'ethos' (caráter, modo de ser) e é um conjunto de valores morais e princípios que norteiam a conduta humana na sociedade. Seu objetivo é compreender os conflitos entre pessoas e estabelecer comportamentos que permitam a convivência."
+  },
+  {
+    id: 42, topic: "Ética e Moral",
+    text: "A moral é universal e imutável — o que é considerado moral em um país é igualmente moral em todos os outros.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "A moral não é necessariamente universal. O que é considerado moral em um continente ou país pode não ser em outro, especialmente no que tange costumes, hábitos, assuntos políticos, étnicos e religiosos. A moral varia conforme contexto cultural."
+  },
+  {
+    id: 43, topic: "Ética e Moral",
+    text: "A ética deontológica parte de princípios universais como honestidade, respeito e direitos humanos, onde os fins não justificam os meios.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "A ética se divide em deontológica (estuda regras de conduta e comportamentos específicos, onde os fins não justificam os meios) e teleológica (analisa as consequências do comportamento, subdividida em egoísta e altruísta)."
+  },
+  {
+    id: 44, topic: "Ética e Moral",
+    text: "Os Códigos de Ética Empresarial foram criados principalmente para impor multas e penalidades externas aos funcionários infratores.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 1,
+    hint: "Os Códigos de Ética Empresarial oferecem vantagens como: difundir a cultura organizacional, melhorar reputação, oferecer proteção legal, melhorar o desempenho, criar clima de integridade, estimular comportamentos positivos e proteger dirigentes e subordinados."
+  },
+  {
+    id: 45, topic: "Ética e Moral",
+    text: "Ser justo, como princípio ético, significa fazer o possível para garantir ao outro os direitos fundamentais à vida, à liberdade, à verdade e à dignidade.",
+    options: ["Verdadeiro", "Falso"],
+    correct: 0,
+    hint: "Entre os valores e princípios éticos estão: Justiça (dar a cada um o que é seu + garantir direitos fundamentais), Honestidade (firmeza de propósitos), Amor (tratar o próximo com liberdade e dignidade), Prudência, Liberdade, Responsabilidade, Sinceridade e Respeito."
+  }
+];
+
+// === INICIALIZAÇÃO ===
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  let currentTopic = '';
+
+  QUESTIONS.forEach((q, idx) => {
+    // Divisor de tópico
+    if (q.topic !== currentTopic) {
+      currentTopic = q.topic;
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<div class="section-divider-text">${q.topic}</div>`;
+      container.appendChild(div);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q${q.id}`;
+
+    card.innerHTML = `
+      <div class="question-number">
+        Questão ${q.id}
+        <span class="question-tag">${q.topic}</span>
+      </div>
+      <div class="question-text">${q.text}</div>
+      <ul class="options-list">
+        ${q.options.map((opt, oi) => `
+          <li class="option-item">
+            <input type="radio" name="q${q.id}" id="q${q.id}_o${oi}" value="${oi}" class="option-radio">
+            <label for="q${q.id}_o${oi}" class="option-label" id="lbl_q${q.id}_o${oi}">
+              <div class="option-marker">${String.fromCharCode(65 + oi)}</div>
+              ${opt}
+            </label>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="question-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn_q${q.id}" onclick="confirmAnswer(${q.id})">Confirmar resposta</button>
+          <button class="btn btn-hint" onclick="toggleHint(${q.id})">Ver dica</button>
+          <button class="btn btn-reset" id="reset_q${q.id}" onclick="resetQuestion(${q.id})" disabled>Zerar questao</button>
+        </div>
+        <div></div>
+      </div>
+      <div class="hint-box" id="hint_q${q.id}">
+        <div class="hint-title">Dica de estudo</div>
+        ${q.hint}
+      </div>
+      <div class="feedback-box" id="fb_q${q.id}"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// === HINT TOGGLE ===
+window.toggleHint = function(qId) {
+  const box = document.getElementById(`hint_q${qId}`);
+  box.classList.toggle('visible');
+};
+
+// === CONFIRM ANSWER ===
+window.confirmAnswer = function(qId) {
+  const q = QUESTIONS.find(x => x.id === qId);
+  const selected = document.querySelector(`input[name="q${qId}"]:checked`);
+  if (!selected) {
+    // Shake
+    const card = document.getElementById(`q${qId}`);
+    card.style.animation = 'none';
+    setTimeout(() => {
+      card.style.border = '2px solid var(--c-gold)';
+      setTimeout(() => { card.style.border = ''; }, 800);
+    }, 10);
+    return;
+  }
+
+  const chosen = parseInt(selected.value);
+  const isCorrect = chosen === q.correct;
+
+  answers[qId] = { chosen, correct: isCorrect };
+  salvarDados();
+  applyAnswerState(qId, chosen, isCorrect, q.correct);
+};
+
+function applyAnswerState(qId, chosen, isCorrect, correctIdx) {
+  const q = QUESTIONS.find(x => x.id === qId);
+  const card = document.getElementById(`q${qId}`);
+
+  // Desabilita todos os labels
+  q.options.forEach((_, oi) => {
+    const lbl = document.getElementById(`lbl_q${qId}_o${oi}`);
+    lbl.classList.add('disabled');
+    document.getElementById(`q${qId}_o${oi}`).disabled = true;
+  });
+
+  // Marca correto
+  const correctLbl = document.getElementById(`lbl_q${qId}_o${correctIdx}`);
+  correctLbl.classList.add('show-correct');
+  correctLbl.querySelector('.option-marker').textContent = '✓';
+
+  // Marca errado se escolheu errado
+  if (!isCorrect) {
+    const wrongLbl = document.getElementById(`lbl_q${qId}_o${chosen}`);
+    wrongLbl.classList.add('show-wrong');
+    wrongLbl.querySelector('.option-marker').textContent = '✗';
+  }
+
+  // Card borda
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  const fb = document.getElementById(`fb_q${qId}`);
+  fb.className = `feedback-box visible ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = isCorrect
+    ? '✓ Correto! Parabéns, você acertou essa questão.'
+    : `✗ Incorreto. A resposta correta é: <strong>${q.options[q.correct]}</strong>. Veja a dica para aprofundamento.`;
+
+  // Desabilita botão confirmar
+  document.getElementById(`btn_q${qId}`).disabled = true;
+
+  // Habilita botão zerar
+  document.getElementById(`reset_q${qId}`).disabled = false;
+
+  // Abre dica automaticamente se errou
+  if (!isCorrect) {
+    document.getElementById(`hint_q${qId}`).classList.add('visible');
+  }
+
+  updateProgress();
+}
+
+// === PROGRESS ===
+function updateProgress() {
+  const total = QUESTIONS.length;
+  const answered = Object.keys(answers).length;
+  const correct = Object.values(answers).filter(a => a.correct).length;
+  const wrong = answered - correct;
+  const pending = total - answered;
+
+  document.getElementById('progressCount').textContent = `${answered} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(answered / total) * 100}%`;
+  document.getElementById('statCorrect').textContent = `${correct} corretas`;
+  document.getElementById('statWrong').textContent = `${wrong} erradas`;
+  document.getElementById('statPending').textContent = `${pending} pendentes`;
+  document.getElementById('floatAnswered').textContent = answered;
+
+  if (answered > 0) {
+    const pct = Math.round((correct / answered) * 100);
+    document.getElementById('floatScore').style.display = 'block';
+    document.getElementById('floatScoreNum').textContent = `${pct}%`;
+  }
+
+  if (answered === total) {
+    showResult(correct, wrong, total);
+  }
+}
+
+// === RESULT ===
+function showResult(correct, wrong, total) {
+  const pct = Math.round((correct / total) * 100);
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  document.getElementById('resultScoreNum').textContent = `${pct}%`;
+  document.getElementById('resultRing').style.setProperty('--pct', `${pct}%`);
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = `${pct}%`;
+
+  let title, subtitle;
+  if (pct >= 90) { title = 'Excelente!'; subtitle = 'Domínio excepcional do conteúdo. Você está muito bem preparado.'; }
+  else if (pct >= 75) { title = 'Muito Bom!'; subtitle = 'Ótimo desempenho. Revise os pontos errados para se aperfeiçoar.'; }
+  else if (pct >= 60) { title = 'Bom resultado!'; subtitle = 'Você passou! Mas vale reforçar os temas com mais erros.'; }
+  else if (pct >= 50) { title = 'Razoável'; subtitle = 'Abaixo do esperado. Revise o material e tente novamente.'; }
+  else { title = 'Precisa reforçar'; subtitle = 'Não desanime! Releia o material e pratique mais. Você consegue!'; }
+
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSubtitle').textContent = subtitle;
+}
+
+// === RESET QUESTÃO ===
+window.resetQuestion = async function(qId) {
+  const q = QUESTIONS.find(x => x.id === qId);
+
+  // Remove do estado de respostas
+  delete answers[qId];
+  await salvarDados();
+
+  // Restaura opções
+  q.options.forEach((_, oi) => {
+    const radio = document.getElementById(`q${qId}_o${oi}`);
+    const lbl = document.getElementById(`lbl_q${qId}_o${oi}`);
+    radio.checked = false;
+    radio.disabled = false;
+    lbl.className = 'option-label';
+    lbl.querySelector('.option-marker').textContent = String.fromCharCode(65 + oi);
+  });
+
+  // Remove classes do card
+  const card = document.getElementById(`q${qId}`);
+  card.classList.remove('answered-correct', 'answered-wrong');
+
+  // Limpa feedback
+  const fb = document.getElementById(`fb_q${qId}`);
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  // Fecha dica
+  document.getElementById(`hint_q${qId}`).classList.remove('visible');
+
+  // Reabilita confirmar e desabilita zerar
+  document.getElementById(`btn_q${qId}`).disabled = false;
+  document.getElementById(`reset_q${qId}`).disabled = true;
+
+  updateProgress();
+};
+
+// === RESET ===
+window.resetQuiz = async function() {
+  answers = {};
+  await salvarDados();
+  location.reload();
+};
+
+// === FIREBASE: SALVAR ===
+async function salvarDados() {
+  setSyncStatus('saving');
+  try {
+    await setDoc(DOC_REF, { answers, updatedAt: Date.now() });
+    setSyncStatus('ok');
+    localStorage.setItem('simulado_cache', JSON.stringify(answers));
+  } catch (e) {
+    console.warn('Erro ao salvar:', e);
+    setSyncStatus('err');
+    localStorage.setItem('simulado_cache', JSON.stringify(answers));
+  }
+}
+
+// === FIREBASE: CARREGAR ===
+async function carregarDados() {
+  setSyncStatus('loading');
+  try {
+    const snap = await getDoc(DOC_REF);
+    if (snap.exists()) {
+      const data = snap.data();
+      answers = data.answers || {};
+    } else {
+      // Tenta cache local
+      const cache = localStorage.getItem('simulado_cache');
+      if (cache) answers = JSON.parse(cache);
+    }
+    setSyncStatus('ok');
+  } catch (e) {
+    console.warn('Erro ao carregar:', e);
+    const cache = localStorage.getItem('simulado_cache');
+    if (cache) answers = JSON.parse(cache);
+    setSyncStatus('err');
+  }
+  restoreAnswers();
+}
+
+// === RESTAURAR ESTADO ===
+function restoreAnswers() {
+  Object.entries(answers).forEach(([qId, data]) => {
+    const qIdNum = parseInt(qId);
+    const q = QUESTIONS.find(x => x.id === qIdNum);
+    if (!q) return;
+
+    // Marca o radio
+    const radio = document.getElementById(`q${qIdNum}_o${data.chosen}`);
+    if (radio) radio.checked = true;
+
+    applyAnswerState(qIdNum, data.chosen, data.correct, q.correct);
+  });
+  updateProgress();
+}
+
+// === SYNC STATUS UI ===
+function setSyncStatus(state) {
+  const dot = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  dot.className = 'sync-dot';
+  if (state === 'ok') { dot.classList.add('ok'); text.textContent = 'Sincronizado'; }
+  else if (state === 'err') { dot.classList.add('err'); text.textContent = 'Offline'; }
+  else { dot.classList.add('pulse'); text.textContent = state === 'loading' ? 'Carregando' : 'Salvando'; }
+}
+
+// === TEMA ===
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('simulado_theme', isDark ? 'light' : 'dark');
+});
+
+// Restaurar tema
+const savedTheme = localStorage.getItem('simulado_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+
+// === INIT ===
+renderQuestions();
+carregarDados();
+</script>
+</body>
+</html>
